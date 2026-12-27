@@ -26,3 +26,25 @@ test('explanations cover what the calculations return', () => {
   assert.deepEqual(Object.keys(E.PLANES), T.caturArgaksan(person).planes.map((p) => p.key));
   assert.equal(E.DIAGRAM.length, T.birthChart(person).diagram.length);
 });
+
+test('position-specific meanings cite their source', () => {
+  assert.equal(E.explain('11/2', 'destiny').key, 11);
+  assert.equal(E.explain('29/2', 'destiny').key, 2);
+  assert.match(E.explain('3', 'heart').source, /hlm\. 34–36/);
+  assert.match(E.explain('29/2', 'birthday').text, /ketegangan/);
+  assert.match(E.explain('0', 'heart').source, /tanpa sumber/);
+  assert.match(E.explain('4', 'position').source, /tambahan versi web/);
+  assert.match(E.explain('0', 'challenge').source, /hlm\. 44–45/);
+  for (const role of ['destiny', 'ultimate']) {
+    for (const n of [1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 22]) assert.match(E.explain(n, role).text, /^Menurut buku/);
+  }
+});
+
+test('Cheiro reads the compound total and its root', () => {
+  const sixteen = E.explain('16/7', 'cheiro');
+  assert.match(sixteen.text, /majemuk 16.*tunggal 7/);
+  assert.equal(sixteen.source, 'Diringkas dari Cheiro, hlm. 81 dan 55.');
+  for (let n = 10; n <= 52; n++) assert.match(E.explain(n, 'cheiro').text, /majemuk/, String(n));
+  assert.doesNotMatch(E.explain(9, 'cheiro').text, /majemuk/);
+  assert.match(E.explain('53/8', 'cheiro').text, /sampai 52/);
+});

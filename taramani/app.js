@@ -82,13 +82,20 @@
   const hint = (text) => h('p', { class: 'hint' }, text);
 
   // One calculated number with what it is and what it symbolises.
-  function numberCard(label, value, source, context) {
+  function numberCard(label, value, note, role) {
+    const e = E.explain(value, role);
     return card(
       h('h4', null, label),
       h('p', { class: 'value' }, value),
-      h('p', { class: 'theme' }, `Tema ${E.key(value)}: ${E.meaning(value).theme}`),
-      source && hint(source),
-      h('p', null, E.reading(value, context)));
+      e.theme && h('p', { class: 'theme' }, `Tema ${e.key}: ${e.theme}`),
+      note && hint(note),
+      h('p', null, e.text),
+      hint(e.source));
+  }
+
+  function reading(heading, value, role) {
+    const e = E.explain(value, role);
+    return [h('p', null, h('strong', null, `${heading} · ${e.theme}. `), e.text), hint(e.source)];
   }
 
   function periodBlock(title, periods) {
@@ -98,9 +105,8 @@
       hint('Puncak dibaca sebagai peluang, tantangan sebagai hal yang dilatih. Dalam numerologi umum rentang seperti ini dibaca sebagai usia dalam tahun, tetapi aplikasi asli tidak menuliskan satuannya.'),
       h('div', { class: 'cards' }, periods.map((p, i) => card(
         h('h4', null, `Periode ${i + 1}: ${p.range}`),
-        h('p', null, h('strong', null, `Puncak ${p.peak} · ${E.meaning(p.peak).theme}. `), E.reading(p.peak, 'peak')),
-        h('p', null, h('strong', null, `Tantangan ${p.challenge} · ${E.meaning(p.challenge).theme}. `),
-          E.reading(p.challenge, 'challenge'))))));
+        reading(`Puncak ${p.peak}`, p.peak, 'peak'),
+        reading(`Tantangan ${p.challenge}`, p.challenge, 'challenge')))));
   }
 
   function scoreBlock(system, scoreLabel, data, obs3, detail) {
@@ -115,7 +121,8 @@
         hint(E.SCORE_BASIS[scoreLabel.toLowerCase()]),
         obs3 ? h('p', { class: 'notice' }, E.WARNINGS.obs3) : null),
       h('div', { class: 'cards' },
-        numberCard(`Angka Nama ${system}`, data.nameText, `Nilai huruf nama menurut tabel ${name}.`),
+        numberCard(`Angka Nama ${system}`, data.nameText, `Nilai huruf nama menurut tabel ${name}.`,
+          system === 'Rav' ? 'destiny' : 'cheiro'),
         numberCard(`Angka Lahir ${system}`, data.birthText, system === 'Rav'
           ? 'Tanggal, bulan, dan tahun masing-masing diringkas lalu dijumlahkan.'
           : 'Tanggal lahir saja.')));
@@ -141,7 +148,7 @@
           row([1, 2, 3, 4, 5, 6, 7, 8, 9], 'digits', 'Nilai'),
           row(counts, 'counts', 'Nama'),
           row(T.INTENSITY_REFERENCE, 'reference', 'Acuan'))),
-      hint('Baris “Acuan” dan deret 2 · 4 · 1 disalin apa adanya dari aplikasi asli. Artinya belum diketahui, sehingga tidak ditafsirkan.'),
+      hint('Baris “Acuan” disalin apa adanya dari aplikasi asli. Artinya belum diketahui, sehingga tidak ditafsirkan. Tema di bawah ini tambahan versi web; bab buku tentang intensitas belum diverifikasi.'),
       h('ul', { class: 'legend' }, counts.map((n, i) =>
         h('li', null, h('strong', null, `${i + 1} (${n}×)`), ` ${E.NUMBERS[i + 1].theme}`))));
   }
@@ -152,7 +159,8 @@
       h('p', { class: 'value' }, String(plane.total), h('small', null, ' huruf')),
       h('ul', { class: 'chips', 'aria-label': 'Jumlah tiap huruf' }, [...plane.letters].map((c) =>
         h('li', { class: r.counts[c] ? null : 'empty' }, h('b', null, c), ' ', String(r.counts[c] || 0)))),
-      h('p', null, E.planeText(plane.key, plane.total, r.total)))));
+      h('p', null, E.planeText(plane.key, plane.total, r.total)),
+      hint('Gambaran bidang ini tambahan versi web, belum diverifikasi dari buku.'))));
   }
 
   const caturStatus = (good) => card(
@@ -167,8 +175,7 @@
     return card(
       h('h4', null, 'Hasil Harani'),
       h('p', { class: 'value' }, r.text, ' ', verdict(r.good)),
-      h('p', { class: 'theme' }, `Tema ${E.key(r.text)}: ${E.meaning(r.text).theme}`),
-      h('p', null, E.reading(r.text)),
+      reading('Makna', r.text),
       hint(r.good === null
         ? 'Untuk jumlah 11, aplikasi asli tidak memberi tanda baik atau buruk.'
         : 'Tanda baik/buruk adalah penanda aplikasi (baik: 1, 2, 3, 4, 6; 13 selalu buruk) dan terpisah dari tema angka. Alasannya tidak diketahui.'));
@@ -197,8 +204,7 @@
         h('h4', null, `Kolom ${c.year}`),
         h('p', null, c.cells.map((x, j) => `${words[j]}: ${x.letter} = ${T.ravindra(x.letter)}`).join(' · ')),
         h('p', { class: 'value' }, c.sumText),
-        h('p', { class: 'theme' }, `Tema ${E.key(c.sumText)}: ${E.meaning(c.sumText).theme}`),
-        h('p', null, E.reading(c.sumText)));
+        ...reading('Makna', c.sumText, 'position'));
       for (const row of scroller.querySelectorAll('tr')) {
         for (const [i, cell] of [...row.children].entries()) cell.classList.toggle('on', i === selected + 1);
       }
@@ -275,8 +281,8 @@
       const r = T.mayorMinor(person);
       return [
         h('p', null, 'Sepuluh angka turunan nama dan tanggal lahir. Aplikasi asli tidak menandai mana yang “mayor” dan mana yang “minor”, jadi semuanya ditampilkan setara.'),
-        h('div', { class: 'cards' }, E.MAYOR_MINOR.map(([field, label, source]) =>
-          numberCard(label, r[field], source))),
+        h('div', { class: 'cards' }, E.MAYOR_MINOR.map(([field, label, source, role]) =>
+          numberCard(label, r[field], source, role))),
       ];
     }],
 
@@ -300,8 +306,8 @@
       const c = r.catur;
       const m = r.mayorMinor;
       const field = (key) => {
-        const [, label, source] = E.MAYOR_MINOR.find(([k]) => k === key);
-        return numberCard(label, m[key], source);
+        const [, label, source, role] = E.MAYOR_MINOR.find(([k]) => k === key);
+        return numberCard(label, m[key], source, role);
       };
       return [
         scoreBlock('Rav', 'Daya', r.numbers.ravindra, r.numbers.ravindra.obs3),

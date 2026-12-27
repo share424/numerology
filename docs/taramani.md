@@ -14,7 +14,7 @@
 - `taramani/style.css`: styling for the whole app
 - `taramani/calc.js`: all rules (pure functions, usable from Node)
 - `taramani/app.js`: navigation for the whole app, TARAMANI screens, validation messages
-- `taramani/explain.js`: shared symbolic explanations (web additions, not from the APK)
+- `taramani/explain.js`: shared symbolic explanations (from two books and web additions, not from the APK)
 - `taramani/img/`: images copied from the APK (only the icon is still used, as the favicon)
 - `tests/taramani.test.js`: tests with values worked by hand from the decompiled rules
 
@@ -64,7 +64,8 @@ Periods start at 36 - reduce(d+m+y), then every 9 years.
 
 **Catur Argaksan.** Planes Fs `DMVENW`, Mt `AJSHQZ`, Em `BKTCLUFOX`, Ht `GPYIR`. Status is bad when
 three planes are 6, three are 5, or two are 6 and one of them is Em. Intensity counts letters by
-Ravindra value under fixed reference rows (`2 4 1` and `3 1 1 1 3 1 0 1 3`).
+Ravindra value under fixed reference rows (`2 4 1` and `3 1 1 1 3 1 0 1 3`). The web app shows
+only the second row.
 
 **Mayor / Minor.** Hati: vowel sum (11 and 22 kept). Pokok: name and birth, each reduced but stopping
 at 11/22, added, then 11/22 kept. Kepribadian: name minus reduced vowel sum; if reduce(name) <=
@@ -99,7 +100,7 @@ while you move between screens and are not put in the URL.
 | Separate Android screens, landscape for Peristiwa | Hash routes; horizontally scrolling table | Web |
 | Its own home screen | One home shared with the Numerology Calculator, plus a header menu on each screen | One app |
 | Coloured stars, verdict and warning images | Text stars, labelled badges and a warning box in one accent colour | Contrast, minimalist design |
-| Numbers without interpretation | Symbolic explanations for every result, marked as web additions | Readability |
+| Numbers without interpretation | Symbolic explanations for every result, sourced or marked as web additions | Readability |
 | Catur Argaksan as one wide grid | One card per plane with the same letters and counts | Phone screens |
 | No row labels on Peristiwa | Word and "Jumlah" labels, column numbers as in the app | Readability, screen readers |
 | Status and verdict shown by images only | Written labels (Baik / Buruk) | Accessibility |
@@ -108,12 +109,40 @@ Dates are not checked against a calendar (31 February or day 0 are accepted), as
 
 ## Explanations
 
-`taramani/explain.js` holds one meaning per number (0-9, 11, 22); every screen reads from it. A
-displayed `13/4` uses 4; a bare 11 or 22 is a master number; a bare compound (Harani 13) uses its
-digit root for the theme only. These texts are ours, not the app's, and never affect a calculation.
-They are framed as symbolic reflection. Where the APK gives no meaning (the intensity reference
-rows, what "Obs" stands for, why verdicts and pair tables are as they are, the Peristiwa column
-unit, which numbers are "mayor" or "minor") the screens say so.
+`taramani/explain.js` holds all explanations. None come from the APK and none affect a calculation. A
+text with a page number is a short Indonesian paraphrase of a page that was actually read; anything
+else is labelled on screen as written for the web version.
+
+**Sources**
+
+- Ravindra Kumar, *Secrets of Numerology* (Sterling Publishers, 2007, ISBN 9781845570309), partial
+  [Google Books preview](https://books.google.com/books?id=Vip5f_e7h3UC). Page numbers are the printed ones.
+- Cheiro, *Cheiro's Book of Numbers* (Herbert Jenkins, seventh impression), Digital Library of India
+  [scan on archive.org](https://archive.org/details/in.ernet.dli.2015.70770). Read from its OCR text.
+
+| Where | Source |
+| --- | --- |
+| General meaning of 1-9, 11, 22 (also birth number) | Kumar pp. 5-19 |
+| Ravindra name number (Destiny) | Kumar pp. 29-31; a total of 11 or 22 is read as such (p. 28) |
+| Angka Hati / Kepribadian / Pokok | Kumar pp. 34-36 / 37-38 / 39-42 |
+| Tanggal Lahir | Kumar p. 48 |
+| Challenge 0-3 / 4-8 | Kumar pp. 44-45 / definition p. 43 with the negative side from ch. 1 |
+| Cheiro name number | Compound 10-52: Cheiro pp. 80-85. Single 1-9: pp. 37-66 |
+| Daya, Potensi and Obs 3 background | Kumar p. 31; Cheiro pp. 87-89. Stars and lucky lists stay APK rules |
+
+Cheiro's single-number chapters are written about birth dates; using them for the root of a name total
+is an adaptation (p. 71 does so for 9). The plane the app calls "Hati" corresponds to the book's
+intuitive plane.
+
+**Not verified against a book** (web text): the general meaning of 0; theme labels; pinnacle
+(puncak) readings; Kebiasaan, Nama Pertama, Huruf Pertama and Huruf Hidup Pertama positions;
+Catur Argaksan planes and intensity; Harani; Angka Peristiwa; pair screens (stars, verdicts and
+warnings are APK rules). Pages that would settle these are not in the preview: pp. 46-47 and 49
+onwards around the minor numbers, and the Character Analysis (pp. 62-97) and Numerical Chart
+(p. 98 onwards) chapters.
+
+The screens also say so where the APK gives no meaning (the intensity reference row, what "Obs"
+stands for, the Peristiwa column unit, which numbers are "mayor" or "minor").
 
 ## Confidence and open questions
 
@@ -122,7 +151,7 @@ unit, which numbers are "mayor" or "minor") the screens say so.
   compared with the decompiled source for all 81 pairs.
 - **Medium:** visual layout. Rebuilt from layout XML; spacing and fonts are approximate.
 - **Unknown:** the meaning of the static `2 4 1` / `3 1 1 1 3 1 0 1 3` rows, and whether the 0-100
-  columns on Angka Peristiwa mean age. Both are shown without interpretation.
+  columns on Angka Peristiwa mean age. Neither is interpreted.
 - **Looks odd but preserved** (check whether intended):
   - Obs 3 uses reduced values on Angka Nama but raw values on the two-person screens.
   - "Pokok 11" warns on 11 only, not 22.

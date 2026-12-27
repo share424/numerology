@@ -32,7 +32,8 @@ needs data opens the home form with a message. Nothing is saved; reloading clear
 - `index.html`: the app
 - `taramani/app.js`: navigation for all screens, and the TARAMANI screens
 - `taramani/calc.js`: TARAMANI rules
-- `taramani/explain.js`: number meanings shared by all screens (symbolic, written for the web version)
+- `taramani/explain.js`: symbolic explanations shared by the TARAMANI screens. Texts with a page number
+  paraphrase Ravindra Kumar or Cheiro; the rest were written for the web version (see `docs/taramani.md`)
 - `script.js`: the Numerology screen; rules in `digit.js`, `letter.js`, `destiny.js`, `soul.js`, `personality.js`
 - `taramani/style.css`: styling for the whole app
 
