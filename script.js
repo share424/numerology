@@ -1,95 +1,56 @@
-const form = document.getElementById('form');
+/*
+ * Destiny, Soul and Personality screen (English). Calculations live in
+ * destiny.js, soul.js and personality.js; routing lives in taramani/app.js.
+ */
+window.Legacy = (function () {
+  'use strict';
+  const CALCULATORS = [
+    ['Destiny', Destiny, 'What is destiny? '],
+    ['Soul', Soul, 'What is Soul? '],
+    ['Personality', Personality, 'What is Personality? '],
+  ];
 
-form.addEventListener('submit', function(e) {
-  e.preventDefault();
-
-  const name = document.getElementById('name').value;
-  const date = document.getElementById('date').value;
-
-  analyzeAsync(name, date);
-});
-
-
-async function analyzeAsync(name, date) {
-  calculateDestiny(name);
-  calculateSoul(name);
-  calculatePersonality(name);
-}
-
-async function calculateDestiny(name) {
-  const destiny = new Destiny(name);
-  const results = await destiny.getResults();
-
-  const element = document.getElementById('destiny');
-  element.style.visibility = 'visible';
-
-  const number = document.getElementById('destiny-number');
-  number.innerText = 'Your Destiny Number: ' + destiny.digit.simplified + ' (' + destiny.digit.string + ')';;
-
-  const paragraphs = document.getElementById('destiny-result');
-  paragraphs.innerHTML = '';
-  for (let i = 0; i<results.length; i++) {
-    const p = document.createElement('p');
-    p.className = 'card-text';
-    p.innerText = results[i];
-    paragraphs.appendChild(p);
+  function element(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text) node.textContent = text;
+    return node;
   }
 
-  const description = await destiny.getDescription();
-  const desc = document.createElement('div');
-  desc.className = 'alert alert-primary';
-  desc.innerHTML = 'What is destiny? ' + description;
-  paragraphs.appendChild(desc);
-}
-
-async function calculateSoul(name) {
-  const soul = new Soul(name);
-  const results = await soul.getResults();
-
-  const element = document.getElementById('soul');
-  element.style.visibility = 'visible';
-
-  const number = document.getElementById('soul-number');
-  number.innerText = 'Your Soul Number: ' + soul.digit.simplified + ' (' + soul.digit.string + ')';
-
-  const paragraphs = document.getElementById('soul-result');
-  paragraphs.innerHTML = '';
-  for (let i = 0; i<results.length; i++) {
-    const p = document.createElement('p');
-    p.className = 'card-text';
-    p.innerText = results[i];
-    paragraphs.appendChild(p);
+  async function fill(card, name, [title, Calculator, question]) {
+    const number = element('h4');
+    const body = element('div', null, 'Loading…');
+    card.append(number, body);
+    let calculator;
+    try {
+      calculator = new Calculator(name);
+    } catch {
+      body.textContent = `${title} can only be calculated for names made of the letters A-Z and spaces.`;
+      return;
+    }
+    number.textContent = `Your ${title} Number: ${calculator.digit.simplified} (${calculator.digit.string})`;
+    try {
+      const [results, description] = await Promise.all([calculator.getResults(), calculator.getDescription()]);
+      // A number without a text (for example 0) yields an empty entry.
+      body.replaceChildren(...results.filter(Boolean).map((text) => element('p', null, text)));
+      const about = element('div', 'about');
+      about.innerHTML = question + description; // trusted local JSON
+      body.append(about);
+    } catch {
+      body.textContent = 'The description could not be loaded. Open this app through a web server, not as a file.';
+    }
   }
 
-  const description = await soul.getDescription();
-  const desc = document.createElement('div');
-  desc.className = 'alert alert-primary';
-  desc.innerHTML = 'What is Soul? ' + description;
-  paragraphs.appendChild(desc);
-}
-
-async function calculatePersonality(name) {
-  const personality = new Personality(name);
-  const results = await personality.getResults();
-
-  const element = document.getElementById('personality');
-  element.style.visibility = 'visible';
-
-  const number = document.getElementById('personality-number');
-  number.innerText = 'Your Personality Number: ' + personality.digit.simplified + ' (' + personality.digit.string + ')';
-
-  const paragraphs = document.getElementById('personality-result');
-  paragraphs.innerHTML = '';
-  for (let i = 0; i<results.length; i++) {
-    const p = document.createElement('p');
-    p.className = 'card-text';
-    p.innerText = results[i];
-    paragraphs.appendChild(p);
-  }
-
-  const description = await personality.getDescription();
-  const desc = document.createElement('div');
-  desc.className = 'alert alert-primary';
-  desc.innerHTML = 'What is Personality? ' + description;
-  paragraphs.appendChild(desc);
-}
+  return {
+    validate: (name) => (/[a-z]/i.test(name) ? null : 'Enter a name containing the letters A-Z'),
+    render(name) {
+      return CALCULATORS.map((calculator) => {
+        const card = element('section', 'card');
+        card.id = calculator[0].toLowerCase();
+        card.append(element('h3', null, calculator[0]));
+        fill(card, name, calculator);
+        return card;
+      });
+    },
+  };
+})();
