@@ -3,13 +3,14 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
     <title>Numerology</title>
     <link rel="icon" href="taramani/img/ic_launcher.png">
     <link rel="stylesheet" href="taramani/style.css">
   </head>
   <body>
     <header>
-      <h1><a href="#"><img src="taramani/img/ic_launcher.png" alt="" width="40" height="40"> Numerology · TARAMANI</a></h1>
+      <h1><a href="#">Numerology · TARAMANI</a></h1>
       <details id="switcher" hidden>
         <summary>Menu</summary>
         <nav aria-label="Pindah perhitungan"></nav>
@@ -19,35 +20,56 @@
       <noscript><p>Halaman ini memerlukan JavaScript.</p></noscript>
       <div id="home">
         <form id="person" novalidate>
-          <label for="name">Nama / Name<input type="text" id="name" data-field="name" autocomplete="off" required></label>
-          <div class="date">
-            <label for="day">Tanggal / Day<input type="text" id="day" data-field="day" autocomplete="off" inputmode="numeric" maxlength="9"></label>
-            <label for="month">Bulan / Month<input type="text" id="month" data-field="month" autocomplete="off" inputmode="numeric" maxlength="9"></label>
-            <label for="year">Tahun / Year<input type="text" id="year" data-field="year" autocomplete="off" inputmode="numeric" maxlength="9"></label>
+          <p class="intro">Bacaan angka dari nama dan tanggal lahir, untuk bahan refleksi.</p>
+          <div class="panel">
+            <div class="field">
+              <label for="name">Nama / Name</label>
+              <input type="text" id="name" data-field="name" autocomplete="off" aria-describedby="name-hint name-error" required>
+              <p class="field-error" id="name-error" hidden></p>
+            </div>
+            <p class="hint" id="name-hint">Nama lengkap dengan huruf A-Z. / Full name, letters A-Z.</p>
+            <div class="date">
+            <div class="field">
+              <label for="day">Tanggal / Day</label>
+              <input type="text" id="day" data-field="day" autocomplete="off" aria-describedby="date-hint day-error" inputmode="numeric" maxlength="9" placeholder="17">
+              <p class="field-error" id="day-error" hidden></p>
+            </div>
+            <div class="field">
+              <label for="month">Bulan / Month</label>
+              <input type="text" id="month" data-field="month" autocomplete="off" aria-describedby="date-hint month-error" inputmode="numeric" maxlength="9" placeholder="8">
+              <p class="field-error" id="month-error" hidden></p>
+            </div>
+            <div class="field">
+              <label for="year">Tahun / Year</label>
+              <input type="text" id="year" data-field="year" autocomplete="off" aria-describedby="date-hint year-error" inputmode="numeric" maxlength="9" placeholder="1990">
+              <p class="field-error" id="year-error" hidden></p>
+            </div>
+            </div>
+            <p class="hint" id="date-hint">Tanggal lahir berupa angka; bulan 1-12. Hanya perlu untuk TARAMANI.</p>
           </div>
           <p class="error" role="alert" hidden></p>
           <nav class="menu" aria-label="Menu perhitungan">
             <section>
               <h2 lang="en">Numerology</h2>
               <p class="hint" lang="en">In English. Needs only the name.</p>
-              <button type="button" class="pill" data-screen="numerology" lang="en">DESTINY, SOUL &amp; PERSONALITY</button>
+              <button type="button" class="choice" data-screen="numerology" lang="en"><b>Destiny, Soul &amp; Personality</b><small>Three numbers from your name</small></button>
             </section>
             <section>
               <h2>TARAMANI</h2>
               <p class="hint">Memerlukan nama dan tanggal lahir.</p>
-              <button type="button" class="pill" data-screen="angka-nama">ANGKA NAMA</button>
-              <button type="button" class="pill" data-screen="angka-lahir">ANGKA LAHIR</button>
-              <button type="button" class="pill" data-screen="catur-argaksan">CATUR ARGAKSAN</button>
-              <button type="button" class="pill" data-screen="mayor-minor">ANGKA MINOR DAN MAYOR</button>
-              <button type="button" class="pill" data-screen="harani">HARANI</button>
-              <button type="button" class="pill" data-screen="angka-peristiwa">ANGKA PERISTIWA</button>
-              <button type="button" class="pill" data-screen="rangkuman">RANGKUMAN</button>
+              <button type="button" class="choice" data-screen="angka-nama"><b>Angka Nama</b><small>Daya dan potensi dari nama</small></button>
+              <button type="button" class="choice" data-screen="angka-lahir"><b>Angka Lahir</b><small>Diagram serta periode puncak dan tantangan</small></button>
+              <button type="button" class="choice" data-screen="catur-argaksan"><b>Catur Argaksan</b><small>Sebaran huruf di empat bidang</small></button>
+              <button type="button" class="choice" data-screen="mayor-minor"><b>Angka Minor dan Mayor</b><small>Sepuluh angka turunan</small></button>
+              <button type="button" class="choice" data-screen="harani"><b>Harani</b><small>Piramida sembilan huruf</small></button>
+              <button type="button" class="choice" data-screen="angka-peristiwa"><b>Angka Peristiwa</b><small>Tabel huruf dan angka, kolom 0-100</small></button>
+              <button type="button" class="choice" data-screen="rangkuman"><b>Rangkuman</b><small>Ringkasan hasil utama</small></button>
             </section>
             <section>
               <h2>Dua Orang</h2>
               <p class="hint">Data kedua orang diisi di halaman berikutnya.</p>
-              <button type="button" class="pill" data-screen="cinta">CINTA DAN PERKAWINAN</button>
-              <button type="button" class="pill" data-screen="usaha">HUBUNGAN KERJA DAN USAHA</button>
+              <button type="button" class="choice" data-screen="cinta"><b>Cinta dan Perkawinan</b><small>Kecocokan dua orang</small></button>
+              <button type="button" class="choice" data-screen="usaha"><b>Hubungan Kerja dan Usaha</b><small>Kecocokan dua rekan</small></button>
             </section>
           </nav>
         </form>
@@ -55,6 +77,7 @@
       <div id="view" hidden></div>
     </main>
     <script src="taramani/calc.js"></script>
+    <script src="taramani/explain.js"></script>
     <script src="digit.js"></script>
     <script src="letter.js"></script>
     <script src="destiny.js"></script>

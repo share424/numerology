@@ -14,7 +14,8 @@
 - `taramani/style.css`: styling for the whole app
 - `taramani/calc.js`: all rules (pure functions, usable from Node)
 - `taramani/app.js`: navigation for the whole app, TARAMANI screens, validation messages
-- `taramani/img/`: images copied from the APK
+- `taramani/explain.js`: shared symbolic explanations (web additions, not from the APK)
+- `taramani/img/`: images copied from the APK (only the icon is still used, as the favicon)
 - `tests/taramani.test.js`: tests with values worked by hand from the decompiled rules
 
 ## Screens
@@ -97,11 +98,22 @@ while you move between screens and are not put in the URL.
 | Toast messages | Inline error, focus on the field | Accessibility |
 | Separate Android screens, landscape for Peristiwa | Hash routes; horizontally scrolling table | Web |
 | Its own home screen | One home shared with the Numerology Calculator, plus a header menu on each screen | One app |
-| Bright green / yellow verdict text | Darker shades | Contrast |
+| Coloured stars, verdict and warning images | Text stars, labelled badges and a warning box in one accent colour | Contrast, minimalist design |
+| Numbers without interpretation | Symbolic explanations for every result, marked as web additions | Readability |
+| Catur Argaksan as one wide grid | One card per plane with the same letters and counts | Phone screens |
 | No row labels on Peristiwa | Word and "Jumlah" labels, column numbers as in the app | Readability, screen readers |
-| Status and verdict shown by images only | Same images with text alternatives | Accessibility |
+| Status and verdict shown by images only | Written labels (Baik / Buruk) | Accessibility |
 
 Dates are not checked against a calendar (31 February or day 0 are accepted), as in the app.
+
+## Explanations
+
+`taramani/explain.js` holds one meaning per number (0-9, 11, 22); every screen reads from it. A
+displayed `13/4` uses 4; a bare 11 or 22 is a master number; a bare compound (Harani 13) uses its
+digit root for the theme only. These texts are ours, not the app's, and never affect a calculation.
+They are framed as symbolic reflection. Where the APK gives no meaning (the intensity reference
+rows, what "Obs" stands for, why verdicts and pair tables are as they are, the Peristiwa column
+unit, which numbers are "mayor" or "minor") the screens say so.
 
 ## Confidence and open questions
 

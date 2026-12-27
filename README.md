@@ -4,7 +4,7 @@ One static web app in HTML, CSS and vanilla JavaScript. No build step, no instal
 
 ```sh
 python3 -m http.server 8000      # then http://localhost:8000/
-node --test tests/*.test.js      # TARAMANI calculation tests (Node 18+)
+node --test tests/*.test.js      # calculation and explanation tests (Node 18+)
 ```
 
 Serve it over HTTP: the Numerology texts are loaded with `fetch` from `databases/*.json`.
@@ -32,6 +32,7 @@ needs data opens the home form with a message. Nothing is saved; reloading clear
 - `index.html`: the app
 - `taramani/app.js`: navigation for all screens, and the TARAMANI screens
 - `taramani/calc.js`: TARAMANI rules
+- `taramani/explain.js`: number meanings shared by all screens (symbolic, written for the web version)
 - `script.js`: the Numerology screen; rules in `digit.js`, `letter.js`, `destiny.js`, `soul.js`, `personality.js`
 - `taramani/style.css`: styling for the whole app
 
